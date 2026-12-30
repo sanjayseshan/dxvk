@@ -54,7 +54,12 @@ namespace dxvk {
 
     if (m_d3d9Options.dpiAware) {
       Logger::info("Process set as DPI aware");
-      SetProcessDPIAware();
+      // NVX: Vista+ export, so look it up instead of importing it.
+      typedef BOOL (WINAPI *PFN_SetProcessDPIAware)(void);
+      auto setDpiAware = reinterpret_cast<PFN_SetProcessDPIAware>(
+        GetProcAddress(GetModuleHandleW(L"user32.dll"), "SetProcessDPIAware"));
+      if (setDpiAware)
+        setDpiAware();
     }
   }
 
